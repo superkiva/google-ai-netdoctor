@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google AI NetDoctor · 代理并发与 IP 纯净度自检台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#gLogoBg)"/>
+            <path d="M8 19h5l3-7 4 14 3-7h5" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="gLogoBg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#1A73E8"/>
+                <stop offset="0.55" stop-color="#34A853"/>
+                <stop offset="1" stop-color="#4285F4"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">
+            <span>Google AI NetDoctor</span>
+            <span id="modeBadge" class="pill pill-neutral">连接中...</span>
+          </div>
+          <div class="brand-sub" data-i18n="subtitle">Antigravity · Gemini · NotebookLM · Flow 代理并发与 IP 纯净度一站式自检</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnPrivacyMask" class="icon-btn" title="隐藏/显示敏感 IP" aria-label="Toggle Privacy Mask">
+          <span class="material-symbols-rounded">visibility</span>
+        </button>
+        <button id="btnSettings" class="icon-btn" title="代理与控制器设置" aria-label="Settings">
+          <span class="material-symbols-rounded">settings</span>
+        </button>
+        <button id="btnLang" class="chip-btn" title="切换中英文">EN</button>
+        <button id="btnTheme" class="icon-btn" title="切换深浅主题" aria-label="Toggle Theme">
+          <span class="material-symbols-rounded">dark_mode</span>
+        </button>
+        <button id="btnExport" class="btn btn-tonal">
+          <span class="material-symbols-rounded">description</span>
+          <span data-i18n="exportReport">导出脱敏报告</span>
+        </button>
+        <button id="btnRunAll" class="btn btn-primary">
+          <span class="material-symbols-rounded">play_arrow</span>
+          <span data-i18n="runFullCheckup">一键全量体检</span>
+        </button>
+      </div>
+    </div>
+    <div id="globalProgressTrack" class="progress-track hidden">
+      <div id="globalProgressFill" class="progress-fill"></div>
+    </div>
+  </header>
+
+  <!-- Demo Mode Banner (shown automatically on GitHub Pages static hosting) -->
+  <div id="demoBanner" class="demo-banner hidden">
+    <div class="demo-banner-inner">
+      <div class="demo-banner-left">
+        <span class="material-symbols-rounded">auto_awesome</span>
+        <div>
+          <strong data-i18n="demoTitle">GitHub Pages 在线交互预览模式</strong>
+          <span data-i18n="demoDesc">当前展示 RFC 5737 模拟数据（不含任何个人隐私）。如需实测本机代理与驱动，请在本地运行：</span>
+          <code id="demoCmd">git clone https://github.com/superkiva/google-ai-netdoctor && cd google-ai-netdoctor && node server.js</code>
+        </div>
+      </div>
+      <button id="btnCopyCmd" class="btn btn-tonal btn-sm">
+        <span class="material-symbols-rounded">content_copy</span>
+        <span data-i18n="copyCmd">复制启动命令</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="layout">
+    <!-- Left Module Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-section-label" data-i18n="modulesLabel">诊断模块</div>
+      <nav id="moduleNav" class="module-nav"></nav>
+
+      <div class="sidebar-footer-card">
+        <div class="sidebar-footer-title">
+          <span class="material-symbols-rounded">verified</span>
+          <span data-i18n="safePolicyTitle">安全自检策略</span>
+        </div>
+        <p data-i18n="safePolicyDesc">全量体检默认不切换当前活动节点、绝不修改网卡/注册表；仅在模块 5 主动点批量扫描时轮测并在结束后自动还原原节点。</p>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <main class="main-content">
+      <!-- Hero Dashboard Grid -->
+      <section class="hero-grid">
+        <!-- Health Score Card -->
+        <div class="card hero-score-card">
+          <div class="google-accent-bar"></div>
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 120 120">
+              <circle class="score-ring-bg" cx="60" cy="60" r="50" />
+              <circle id="scoreRingFg" class="score-ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+            </svg>
+            <div class="score-ring-center">
+              <div id="healthScoreVal" class="score-number">--</div>
+              <div class="score-caption" data-i18n="healthScore">健康评分</div>
+            </div>
+          </div>
+          <div class="score-meta">
+            <h2 id="healthHeadline" data-i18n="readyHeadline">就绪 · 等待体检</h2>
+            <p id="healthSubtext" data-i18n="readySubtext">点击右上角「一键全量体检」或任意单项开始诊断</p>
+            <div class="stat-pills">
+              <span class="stat-pill stat-pass"><i class="dot"></i><b id="cntPass">0</b> <span data-i18n="pass">通过</span></span>
+              <span class="stat-pill stat-warn"><i class="dot"></i><b id="cntWarn">0</b> <span data-i18n="warn">警告</span></span>
+              <span class="stat-pill stat-fail"><i class="dot"></i><b id="cntFail">0</b> <span data-i18n="fail">异常</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- IP Purity Card (ip125 inspired) -->
+        <div class="card hero-purity-card">
+          <div class="card-head-compact">
+            <div class="card-head-title">
+              <span class="material-symbols-rounded">public</span>
+              <span data-i18n="ipPurityCard">IP 纯净度与 Google 归属</span>
+            </div>
+            <span id="googleGeoBadge" class="pill pill-neutral">Google: --</span>
+          </div>
+
+          <div class="purity-main">
+            <div class="purity-ip-row">
+              <span id="heroExitIp" class="mono-ip">--.--.--.--</span>
+              <span id="heroIpType" class="pill pill-neutral">--</span>
+            </div>
+            <div id="heroAsnOrg" class="purity-org">运行模块 2 获取出口 ASN、家宽属性与纯净度评分</div>
+
+            <div class="purity-meter-wrap">
+              <div class="purity-meter-labels">
+                <span data-i18n="purityScoreLabel">IP 纯净度评分</span>
+                <strong id="heroPurityScore">-- / 100</strong>
+              </div>
+              <div class="purity-meter-track">
+                <div id="heroPurityFill" class="purity-meter-fill" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="scenario-chips" id="heroScenarios">
+              <span class="scenario-chip">Gemini / AI: --</span>
+              <span class="scenario-chip">账号风控: --</span>
+              <span class="scenario-chip">人机验证: --</span>
+              <span class="scenario-chip">流媒体: --</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Modules Container -->
+      <div id="modulesContainer" class="modules-stack"></div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">代理与 Mihomo 控制器设置</h3>
+        <button id="btnCloseSettings" class="icon-btn"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span data-i18n="proxyUrlLabel">本地代理地址（留空则自动识别）</span>
+          <input id="inputProxyUrl" type="text" placeholder="http://127.0.0.1:7897" />
+        </label>
+        <label class="field">
+          <span data-i18n="controllerLabel">Mihomo HTTP 控制器（留空则自动探测 Named Pipe / 9090）</span>
+          <input id="inputControllerUrl" type="text" placeholder="http://127.0.0.1:9090" />
+        </label>
+        <label class="field">
+          <span data-i18n="secretLabel">Controller Secret（如有）</span>
+          <input id="inputSecret" type="password" placeholder="optional" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="btnResetSettings" class="btn btn-text" data-i18n="reset">恢复自动探测</button>
+        <button id="btnSaveSettings" class="btn btn-primary" data-i18n="save">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Report Modal -->
+  <div id="exportModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 data-i18n="exportTitle">脱敏诊断报告（已自动打码敏感 IP / 路径 / 密钥）</h3>
+        </div>
+        <button id="btnCloseExport" class="icon-btn"><span class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="modal-body">
+        <textarea id="exportTextarea" class="report-textarea" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="btnDownloadReport" class="btn btn-tonal">
+          <span class="material-symbols-rounded">download</span>
+          <span data-i18n="downloadMd">下载 Markdown</span>
+        </button>
+        <button id="btnCopyReport" class="btn btn-primary">
+          <span class="material-symbols-rounded">content_copy</span>
+          <span data-i18n="copyReport">复制报告</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

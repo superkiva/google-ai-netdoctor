@@ -1,0 +1,27 @@
+{
+  "name": "google-ai-netdoctor",
+  "version": "1.0.0",
+  "description": "One-click local diagnostic studio & IP purity checker for Google AI (Antigravity, Gemini, NotebookLM, Flow) over proxy networks.",
+  "main": "server.js",
+  "bin": {
+    "google-ai-netdoctor": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "google-ai",
+    "gemini",
+    "antigravity",
+    "clash",
+    "mihomo",
+    "ip-purity",
+    "network-diagnostics",
+    "proxy-checker"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
